@@ -112,7 +112,7 @@ public partial class MainWindow : Window
             arg,
             SecondsSpin.Value is { } s and > 0 ? (double)s : null,
             ReencodeCheck.IsChecked == true,
-            ParallelSpin.Value is { } p and > 0 ? (int)p : 8,
+            ParallelSpin.Value is { } p and > 0 ? (int)p : 24,
             CookieInput.Text?.Trim() is { Length: > 0 } c ? c : null);
 
         ResetProgress();

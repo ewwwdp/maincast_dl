@@ -8,7 +8,9 @@ public static class HlsDownloader
 {
     private static readonly HttpClient Http = new(new SocketsHttpHandler
     {
-        PooledConnectionLifetime = TimeSpan.FromSeconds(30),
+        PooledConnectionLifetime = TimeSpan.FromSeconds(15),
+        EnableMultipleHttp2Connections = true,
+        MaxConnectionsPerServer = 32,
     })
     {
         Timeout = TimeSpan.FromMinutes(2),
@@ -156,24 +158,24 @@ public static class HlsDownloader
         await File.WriteAllBytesAsync(path, Decrypt(enc, key, iv));
     }
 
-    // The CDN rate-limits this client after a burst (requests then hang for ~60s).
-    // Use short attempts with backoff so a stalled request costs seconds, not
-    // minutes, and give it enough attempts to ride out a throttle window.
-    private static async Task<byte[]> GetWithRetryAsync(string url, int attempts = 8)
+    // The CDN throttles this client at unpredictable times: requests then hang.
+    // Keep attempts short so a stalled stream is abandoned and retried quickly
+    // instead of blocking a worker for a minute.
+    private static async Task<byte[]> GetWithRetryAsync(string url, int attempts = 10)
     {
         Exception? last = null;
         for (int attempt = 1; attempt <= attempts; attempt++)
         {
             try
             {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(12));
                 return await Http.GetByteArrayAsync(url, cts.Token);
             }
             catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
             {
                 last = ex;
                 if (attempt < attempts)
-                    await Task.Delay(TimeSpan.FromSeconds(Math.Min(attempt, 8)));
+                    await Task.Delay(TimeSpan.FromSeconds(Math.Min(attempt, 4)));
             }
         }
         throw last!;

@@ -31,7 +31,7 @@ next to the executable, named after the VOD title.
 | `--seconds N` | Download only the first N seconds |
 | `--reencode` | Re-encode to H.264/AAC instead of stream copy |
 | `--progress` | Show ffmpeg's verbose log |
-| `--parallel N` | Segment download concurrency (default 8) |
+| `--parallel N` | Segment download concurrency (default 24) |
 | `--cookie <session>` | Maincast session cookie (or set `MAINCAST_COOKIE`) — needed for free VODs |
 
 ## Free VODs and the session cookie

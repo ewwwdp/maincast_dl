@@ -30,7 +30,7 @@
                 <CheckBox x:Name="ReencodeCheck" Content="Re-encode (H.264/AAC)"/>
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Text="Parallel:" VerticalAlignment="Center"/>
-                    <NumericUpDown x:Name="ParallelSpin" Value="8" Minimum="1" Maximum="32"
+                    <NumericUpDown x:Name="ParallelSpin" Value="24" Minimum="1" Maximum="64"
                                    Increment="1" Width="110"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6">

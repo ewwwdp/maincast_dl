@@ -9,7 +9,7 @@ public sealed record Options(double? Seconds, bool Reencode, bool Progress, int 
         double? seconds = null;
         bool reencode = false;
         bool progress = false;
-        int parallel = 8;
+        int parallel = 24;
         string? cookie = Environment.GetEnvironmentVariable("MAINCAST_COOKIE");
         var vods = new List<string>();
 
