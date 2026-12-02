@@ -214,9 +214,12 @@ public static class HlsDownloader
             ToolRunner.AddArgs(psi, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac");
         ToolRunner.AddArgs(psi, outfile);
 
-        return await ToolRunner.RunAsync(psi, proc => Task.WhenAll(
+        int rc = await ToolRunner.RunAsync(psi, proc => Task.WhenAll(
             Output.DrainAsync(proc.StandardOutput),
             ReadMuxProgress(proc.StandardError, totalSec, report)));
+        if (rc == 0)
+            await report(totalSec, totalSec);
+        return rc;
     }
 
     private static int ChunkSizeFor(string dir)

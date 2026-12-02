@@ -196,7 +196,10 @@ public partial class MainWindow : Window
         if (ToolRunner.Cancelled)
             PostUi(() => Log("Interrupted - segments kept, re-run to resume."));
         else if (rc == 0 && File.Exists(outfile))
+        {
+            PostUi(SetDone);
             PostUi(() => Log("Done -> " + outfile));
+        }
         else
             PostUi(() => Log($"Download failed (exit {rc})."));
     }
@@ -213,6 +216,12 @@ public partial class MainWindow : Window
                 : Output.FormatTime(sec);
         }
         catch { }
+    }
+
+    private void SetDone()
+    {
+        Progress.Value = 100;
+        ProgressText.Text = "Done";
     }
 
     private void ResetProgress()
