@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Security.Cryptography;
 
 namespace MaincastDl.Core;
@@ -8,6 +9,8 @@ public static class HlsDownloader
     private static readonly HttpClient Http = new()
     {
         Timeout = TimeSpan.FromMinutes(2),
+        DefaultRequestVersion = HttpVersion.Version20,
+        DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower,
     };
 
     private sealed record Segment(string Url, double Duration);

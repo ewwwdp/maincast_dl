@@ -22,6 +22,8 @@ public static class VodApi
     })
     {
         Timeout = TimeSpan.FromSeconds(30),
+        DefaultRequestVersion = HttpVersion.Version20,
+        DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower,
     };
 
     // The legacy catalog only lists paid VODs. Free VODs are absent from it and
