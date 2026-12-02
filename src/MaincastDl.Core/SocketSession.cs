@@ -46,7 +46,8 @@ public sealed class SocketSession : IAsyncDisposable
         await _cts.CancelAsync();
         try { await _heartbeat; }
         catch { }
-        await _ws.CloseAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
+        try { await _ws.CloseAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(2)); }
+        catch { }
         _ws.Dispose();
     }
 

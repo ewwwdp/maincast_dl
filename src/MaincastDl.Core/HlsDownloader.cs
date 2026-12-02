@@ -204,7 +204,7 @@ public static class HlsDownloader
         string audio = await ConcatChunksAsync(dir, 'a', count, chunkSize, report, totalSec, 1, 2);
 
         var psi = ToolRunner.NewProcess("ffmpeg");
-        ToolRunner.AddArgs(psi, "-hide_banner", "-loglevel", "error", "-nostats", "-y",
+        ToolRunner.AddArgs(psi, "-hide_banner", "-loglevel", "error", "-nostats", "-nostdin", "-y",
             "-progress", "pipe:2",
             "-i", "concat:" + video, "-i", "concat:" + audio,
             "-c", "copy", "-bsf:a", "aac_adtstoasc",
@@ -237,7 +237,7 @@ public static class HlsDownloader
                 Enumerable.Range(start, end - start).Select(i => Path.Combine(dir, $"{tag}{i:0000}.ts")));
             string chunkFile = Path.Combine(dir, $"{tag}c{start:0000}.ts");
             var psi = ToolRunner.NewProcess("ffmpeg");
-            ToolRunner.AddArgs(psi, "-hide_banner", "-loglevel", "error", "-y",
+            ToolRunner.AddArgs(psi, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
                 "-i", input, "-c", "copy", "-fflags", "+genpts", chunkFile);
             int rc = await ToolRunner.RunAsync(psi, proc => Task.WhenAll(
                 Output.DrainAsync(proc.StandardOutput),

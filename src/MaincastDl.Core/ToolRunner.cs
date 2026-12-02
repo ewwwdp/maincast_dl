@@ -25,6 +25,7 @@ public static class ToolRunner
     {
         UseShellExecute = false,
         CreateNoWindow = true,
+        RedirectStandardInput = true,
         RedirectStandardOutput = true,
         RedirectStandardError = true,
     };

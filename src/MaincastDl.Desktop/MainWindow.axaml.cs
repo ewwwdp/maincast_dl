@@ -16,6 +16,8 @@ public partial class MainWindow : Window
     private Task? _task;
     private CancellationTokenSource? _debounce;
     private string? _lastFetched;
+    private string? _lastPhase;
+    private DateTime _lastPost;
 
     private sealed record DownloadInput(string Arg, double? Seconds, bool Reencode, int Parallel, string? Cookie);
 
@@ -123,11 +125,11 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                await UiAsync(() => Log("Error: " + ex.Message));
+                PostUi(() => Log("Error: " + ex.Message));
             }
             finally
             {
-                await UiAsync(() => SetBusy(false));
+                PostUi(() => SetBusy(false));
             }
         });
     }
@@ -137,7 +139,7 @@ public partial class MainWindow : Window
         string slug = MaincastId.ResolveSlug(input.Arg);
         VodInfo vod = await VodApi.ResolveAsync(slug, input.Cookie);
         string host = vod.Host.Length > 0 ? vod.Host : "(login required for stream)";
-        await UiAsync(() =>
+        PostUi(() =>
         {
             InfoTitle.Text = "Title: " + vod.Name;
             InfoMeta.Text = $"Date: {vod.Date}  ·  Host: {host}";
@@ -150,7 +152,7 @@ public partial class MainWindow : Window
         string slug = MaincastId.ResolveSlug(input.Arg);
         VodInfo vod = await VodApi.ResolveAsync(slug, input.Cookie);
 
-        await UiAsync(() =>
+        PostUi(() =>
         {
             InfoTitle.Text = "Title: " + vod.Name;
             InfoMeta.Text = $"Date: {vod.Date}  ·  Host: {vod.Host}";
@@ -168,7 +170,7 @@ public partial class MainWindow : Window
             AppContext.BaseDirectory,
             $"{Output.FormatDate(vod.Date)}.{Output.SafeName(vod.Name)}.mp4");
 
-        await UiAsync(() =>
+        PostUi(() =>
         {
             InfoOutput.Text = "Output: " + outfile;
             Log("Output: " + outfile);
@@ -179,16 +181,24 @@ public partial class MainWindow : Window
         int rc = await HlsDownloader.DownloadAsync(master, slug, outfile, opts,
             (phase, sec, total) =>
             {
+                DateTime now = DateTime.UtcNow;
+                bool phaseChanged = phase != _lastPhase;
+                if (!phaseChanged && (now - _lastPost).TotalMilliseconds < 200)
+                    return Task.CompletedTask;
+                _lastPhase = phase;
+                _lastPost = now;
+                if (phaseChanged)
+                    Dispatcher.UIThread.Post(() => Log(phase == "Muxing" ? "Segments done, muxing..." : "Downloading segments..."));
                 Dispatcher.UIThread.Post(() => UpdateProgress(phase, sec, total));
                 return Task.CompletedTask;
             });
 
         if (ToolRunner.Cancelled)
-            await UiAsync(() => Log("Interrupted - segments kept, re-run to resume."));
+            PostUi(() => Log("Interrupted - segments kept, re-run to resume."));
         else if (rc == 0 && File.Exists(outfile))
-            await UiAsync(() => Log("Done -> " + outfile));
+            PostUi(() => Log("Done -> " + outfile));
         else
-            await UiAsync(() => Log($"Download failed (exit {rc})."));
+            PostUi(() => Log($"Download failed (exit {rc})."));
     }
 
     private void UpdateProgress(string phase, double sec, double? total)
@@ -230,21 +240,9 @@ public partial class MainWindow : Window
         catch { }
     }
 
-    private static Task UiAsync(Action action)
+    private void PostUi(Action action) => Dispatcher.UIThread.Post(() =>
     {
-        var tcs = new TaskCompletionSource();
-        Dispatcher.UIThread.Post(() =>
-        {
-            try
-            {
-                action();
-                tcs.SetResult();
-            }
-            catch (Exception ex)
-            {
-                tcs.SetException(ex);
-            }
-        });
-        return tcs.Task;
-    }
+        try { action(); }
+        catch { }
+    });
 }
