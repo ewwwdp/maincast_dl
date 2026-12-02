@@ -7,7 +7,7 @@ public static class HlsDownloader
 {
     private static readonly HttpClient Http = new()
     {
-        Timeout = TimeSpan.FromSeconds(30),
+        Timeout = TimeSpan.FromMinutes(2),
     };
 
     private sealed record Segment(string Url, double Duration);
@@ -146,8 +146,30 @@ public static class HlsDownloader
     {
         if (File.Exists(path) && new FileInfo(path).Length > 0)
             return;
-        byte[] enc = await Http.GetByteArrayAsync(url);
+        byte[] enc = await GetWithRetryAsync(url);
         await File.WriteAllBytesAsync(path, Decrypt(enc, key, iv));
+    }
+
+    // CDN nodes occasionally stall a single request; retry instead of aborting
+    // the whole download.
+    private static async Task<byte[]> GetWithRetryAsync(string url, int attempts = 4)
+    {
+        Exception? last = null;
+        for (int attempt = 1; attempt <= attempts; attempt++)
+        {
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+                return await Http.GetByteArrayAsync(url, cts.Token);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+            {
+                last = ex;
+                if (attempt < attempts)
+                    await Task.Delay(TimeSpan.FromSeconds(attempt));
+            }
+        }
+        throw last!;
     }
 
     private static int ResumeIndex(string dir, int count)
