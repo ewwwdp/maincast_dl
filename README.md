@@ -20,7 +20,7 @@ Open `MaincastDl.slnx` in an IDE or build from the repo root.
 ## Console usage
 
 ```
-MaincastDl <maincast VOD URL or slug>... [--seconds N] [--reencode] [--progress] [--parallel N] [--cookie <session>]
+MaincastDl <maincast VOD URL or slug>... [--seconds N] [--reencode] [--parallel N] [--cookie <session>]
 ```
 
 Pass one or more URLs/slugs to download them in sequence. Each video is saved
@@ -30,7 +30,6 @@ next to the executable, named after the VOD title.
 | --- | --- |
 | `--seconds N` | Download only the first N seconds |
 | `--reencode` | Re-encode to H.264/AAC instead of stream copy |
-| `--progress` | Show ffmpeg's verbose log |
 | `--parallel N` | Segment download concurrency (default 24) |
 | `--cookie <session>` | Maincast session cookie (or set `MAINCAST_COOKIE`) — needed for free VODs |
 

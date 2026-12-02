@@ -8,7 +8,7 @@ namespace MaincastDl;
 
 internal static class Program
 {
-    private const string Usage = "usage: MaincastDl <maincast VOD URL or slug>... [--seconds N] [--reencode] [--progress] [--parallel N] [--cookie <session>]";
+    private const string Usage = "usage: MaincastDl <maincast VOD URL or slug>... [--seconds N] [--reencode] [--parallel N] [--cookie <session>]";
 
     private static async Task<int> Main(string[] args)
     {
@@ -16,7 +16,7 @@ internal static class Program
         ToolRunner.RegisterCancelHandlers();
         Console.WriteLine($"ffmpeg: {ToolRunner.NewProcess("ffmpeg").FileName}");
 
-        (Options opts, string[] vods) = Options.Parse(args);
+        (Options opts, string[] vods) = ParseOrExit(args);
         if (vods.Length == 0)
         {
             Console.Error.WriteLine(Usage);
@@ -41,6 +41,19 @@ internal static class Program
                 break;
         }
         return result;
+    }
+
+    private static (Options Opts, string[] Vods) ParseOrExit(string[] args)
+    {
+        try
+        {
+            return Options.Parse(args);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+            return (new Options(null, false, 0, null), []);
+        }
     }
 
     private static async Task<int> DownloadVodAsync(Options opts, string arg)

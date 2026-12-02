@@ -176,7 +176,7 @@ public partial class MainWindow : Window
             Log("Output: " + outfile);
         });
 
-        var opts = new Options(input.Seconds, input.Reencode, false, input.Parallel, input.Cookie);
+        var opts = new Options(input.Seconds, input.Reencode, input.Parallel, input.Cookie);
 
         int rc = await HlsDownloader.DownloadAsync(master, slug, outfile, opts,
             (phase, sec, total) =>

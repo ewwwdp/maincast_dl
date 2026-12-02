@@ -2,13 +2,12 @@ using System.Globalization;
 
 namespace MaincastDl.Core;
 
-public sealed record Options(double? Seconds, bool Reencode, bool Progress, int Parallel, string? Cookie)
+public sealed record Options(double? Seconds, bool Reencode, int Parallel, string? Cookie)
 {
     public static (Options Options, string[] Vods) Parse(string[] args)
     {
         double? seconds = null;
         bool reencode = false;
-        bool progress = false;
         int parallel = 24;
         string? cookie = Environment.GetEnvironmentVariable("MAINCAST_COOKIE");
         var vods = new List<string>();
@@ -25,9 +24,6 @@ public sealed record Options(double? Seconds, bool Reencode, bool Progress, int 
                 case "--reencode":
                     reencode = true;
                     break;
-                case "--progress":
-                    progress = true;
-                    break;
                 case "--parallel" when i + 1 < args.Length:
                     parallel = int.Parse(args[++i], CultureInfo.InvariantCulture);
                     break;
@@ -39,11 +35,13 @@ public sealed record Options(double? Seconds, bool Reencode, bool Progress, int 
                 case "--cookie":
                     break;
                 default:
+                    if (args[i].StartsWith("--", StringComparison.Ordinal))
+                        throw new ArgumentException($"unknown option: {args[i]}");
                     vods.Add(args[i]);
                     break;
             }
         }
 
-        return (new Options(seconds, reencode, progress, parallel, cookie), vods.ToArray());
+        return (new Options(seconds, reencode, parallel, cookie), vods.ToArray());
     }
 }

@@ -3,11 +3,11 @@ using System.Net.Http.Json;
 
 namespace MaincastDl.Core;
 
-public sealed record Vod(string Name, string Date, string Link);
+internal sealed record Vod(string Name, string Date, string Link);
 public sealed record VodInfo(string Name, string Date, string Host, string? MediaId);
 internal sealed record Search(Vod[] Data);
 internal sealed record ContentResponse(ContentItem? Item);
-internal sealed record ContentItem(string Id, string Name, string? Date);
+internal sealed record ContentItem(string Name, string? Date);
 internal sealed record PlaybackResponse(string? Status, string? Src, string? Error);
 
 public static class VodApi
@@ -49,7 +49,7 @@ public static class VodApi
             MaincastId.ExtractMediaId(src));
     }
 
-    public static async Task<Vod?> TryFetchLegacyAsync(string slug)
+    private static async Task<Vod?> TryFetchLegacyAsync(string slug)
     {
         try
         {
@@ -64,7 +64,7 @@ public static class VodApi
         }
     }
 
-    public static async Task<string> ResolveHostAsync(string playerUrl)
+    private static async Task<string> ResolveHostAsync(string playerUrl)
     {
         using HttpResponseMessage resp = await Http.GetAsync(playerUrl);
         return (resp.RequestMessage?.RequestUri ?? new Uri(playerUrl)).Host;
